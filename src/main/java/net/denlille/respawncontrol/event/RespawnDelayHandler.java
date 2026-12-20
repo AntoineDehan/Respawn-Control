@@ -36,6 +36,9 @@ public final class RespawnDelayHandler {
         List<ServerPlayer> players = List.copyOf(event.getServer().getPlayerList().getPlayers());
         for (ServerPlayer player : players) {
             if (player.isAlive() || player.hasDisconnected()) continue;
+            // Only ticks while the server runs and the player is online, so the
+            // delay freezes on disconnect and on the single-player pause menu.
+            RespawnDelay.tick(player);
             if (!RespawnDelay.isWaitingForAutoRespawn(player)) continue;
             if (RespawnDelay.remainingMillis(player) > 0) continue;
             if (player.connection.player != player) continue;
