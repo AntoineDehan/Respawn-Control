@@ -32,10 +32,12 @@ enabled = false
 # Allowed range: 0.0 - 3600.0
 boss_fight_delay_seconds = 30.0
 
-# Search radius around the dead player, in blocks (3D distance from the feet).
+# Search radius around the dead player, in blocks. Horizontal distance: height
+# is ignored, so a death in the void or on a tower still counts. 192 covers the
+# whole Ender Dragon fight and large modded arenas.
 # 0 = only the killer counts.
 # Allowed range: 0.0 - 512.0
-radius_blocks = 48.0
+radius_blocks = 192.0
 
 # Bosses are entities in the forge:bosses tag (Wither, Ender Dragon) plus this list.
 # A boss bar alone is not enough: add modded bosses missing from the tag here.

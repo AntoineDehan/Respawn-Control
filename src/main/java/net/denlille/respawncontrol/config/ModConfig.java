@@ -91,7 +91,7 @@ public final class ModConfig {
 
         bossFightEnabled = false;
         bossFightDelaySeconds = 30.0;
-        bossRadiusBlocks = 48.0;
+        bossRadiusBlocks = 192.0;
         extraBosses.clear();
 
         respawnHealthPercent = 100.0;

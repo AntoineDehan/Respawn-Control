@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.Tags;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -29,10 +30,21 @@ public final class BossFightDetector {
 
         double radius = ModConfig.getBossRadiusBlocks();
         if (radius <= 0.0) return false;
+        // Horizontal distance over the whole build height: deaths in the void or on top of
+        // a tower still count, and large arenas (the dragon circles up to 60+ blocks out) fit.
         double radiusSqr = radius * radius;
-        AABB area = player.getBoundingBox().inflate(radius);
-        return !player.level().getEntitiesOfClass(LivingEntity.class, area,
-                entity -> entity.isAlive() && isBoss(entity) && entity.distanceToSqr(player) <= radiusSqr).isEmpty();
+        Level level = player.level();
+        AABB area = new AABB(
+                player.getX() - radius, level.getMinBuildHeight() - 64, player.getZ() - radius,
+                player.getX() + radius, level.getMaxBuildHeight() + 64, player.getZ() + radius);
+        return !level.getEntitiesOfClass(LivingEntity.class, area,
+                entity -> entity.isAlive() && isBoss(entity) && horizontalDistanceSqr(entity, player) <= radiusSqr).isEmpty();
+    }
+
+    private static double horizontalDistanceSqr(Entity a, Entity b) {
+        double dx = a.getX() - b.getX();
+        double dz = a.getZ() - b.getZ();
+        return dx * dx + dz * dz;
     }
 
     public static boolean isBoss(Entity entity) {
