@@ -4,6 +4,7 @@ package net.denlille.respawncontrol;
 import com.mojang.logging.LogUtils;
 import net.denlille.respawncontrol.attribute.ModAttributes;
 import net.denlille.respawncontrol.config.ModConfig;
+import net.denlille.respawncontrol.network.ModNetwork;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -19,6 +20,7 @@ public class RespawnControl {
     public RespawnControl() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModAttributes.register(modEventBus);
+        ModNetwork.register();
         modEventBus.addListener(this::commonSetup);
         LOGGER.info("Respawn Control loading...");
     }
