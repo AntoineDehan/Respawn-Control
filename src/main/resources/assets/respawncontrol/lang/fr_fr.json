@@ -1,0 +1,9 @@
+{
+  "attribute.name.respawncontrol.respawn_time": "Délai de réapparition",
+  "attribute.name.respawncontrol.boss_respawn_time": "Délai de réapparition (boss)",
+  "attribute.name.respawncontrol.respawn_health": "Vie à la réapparition",
+  "attribute.name.respawncontrol.respawn_hunger": "Faim à la réapparition",
+  "attribute.name.respawncontrol.respawn_invulnerability": "Invulnérabilité à la réapparition",
+  "attribute.name.respawncontrol.xp_retention": "XP conservée",
+  "attribute.name.respawncontrol.respawn_effect_duration": "Durée des effets de réapparition"
+}

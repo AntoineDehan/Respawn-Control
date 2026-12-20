@@ -1,0 +1,90 @@
+# === Respawn Control ===
+# Mod configuration. Edit this file and restart the game to apply changes.
+# Defaults below match vanilla behaviour; tweak as needed.
+#
+# Each value below is a base value. It is multiplied by the matching player
+# attribute (1.0 by default, e.g. respawncontrol:respawn_time), then capped.
+# Attributes are read when the player dies, so gear lost on death still counts.
+
+[delay]
+# Delay before the player can respawn, in seconds. 0 = vanilla.
+# Allowed range: 0.0 - 3600.0
+respawn_delay_seconds = 0.0
+
+# Floor and ceiling of the final delay, after attributes.
+min_delay_seconds = 0.0
+max_delay_seconds = 300.0
+
+# When the doImmediateRespawn game rule is on:
+# true = the delay still applies, false = the game rule wins.
+apply_with_immediate_respawn = false
+
+[delay.boss_fight]
+# Adds an extra delay when the player dies near a living boss.
+enabled = false
+
+# Added to the normal delay, multiplied by the respawncontrol:boss_respawn_time attribute.
+boss_fight_delay_seconds = 30.0
+
+# Search radius around the dead player, in blocks.
+radius_blocks = 48.0
+
+# Modded bosses missing from the forge:bosses tag (entity ids).
+# Example: ["somemod:giant_golem"]
+extra_bosses = []
+
+[health]
+# Percentage of max health on respawn. 100 = vanilla.
+# Allowed range: 1.0 - 100.0
+respawn_health_percent = 100.0
+
+[hunger]
+# Food level and saturation on respawn. Vanilla = 20 food, 5 saturation.
+# Allowed range: 0 - 20
+respawn_food_level = 20
+respawn_saturation = 5.0
+
+[invulnerability]
+# Seconds of invulnerability after respawn. 0 = disabled.
+# Allowed range: 0.0 - 300.0
+invulnerability_seconds = 0.0
+
+# true = invulnerability ends as soon as the player attacks.
+break_on_attack = true
+
+[experience]
+# Percentage of total XP the player keeps. 0 = vanilla.
+# Allowed range: 0.0 - 100.0
+xp_retention_percent = 0.0
+
+# Part of the lost XP drops as orbs, like vanilla.
+drop_lost_xp_as_orbs = true
+
+# When the keepInventory game rule is on:
+# true = the mod still applies its XP loss, false = the player keeps everything.
+apply_with_keep_inventory = false
+
+# === Respawn effects ===
+# Same entry format as Fall Control's fall_tiers effects.
+# Profiles: default, bed, anchor, natural.
+#   default - always, unless a more specific profile defines its own list
+#   bed     - respawn in a bed
+#   anchor  - respawn on a respawn anchor
+#   natural - respawn at world spawn (including obstructed bed or empty anchor)
+# A profile that is present replaces default, it does not add to it.
+# Use "bed = []" under [respawn_effects] to give bed respawns no effects at all.
+# duration_ticks is multiplied by the respawncontrol:respawn_effect_duration attribute.
+#
+# No effects by default (vanilla). Uncomment the examples below to try them.
+#
+# [[respawn_effects.default]]
+# id = "minecraft:weakness"
+# duration_ticks = 600
+# amplifier = 0
+# chance = 100
+#
+# [[respawn_effects.bed]]
+# id = "minecraft:regeneration"
+# duration_ticks = 200
+# amplifier = 0
+# chance = 100
