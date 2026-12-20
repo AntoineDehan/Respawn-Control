@@ -3,6 +3,7 @@ package net.denlille.respawncontrol.mixin;
 
 import net.denlille.respawncontrol.RespawnControl;
 import net.denlille.respawncontrol.delay.RespawnDelay;
+import net.denlille.respawncontrol.network.ModNetwork;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -34,6 +35,7 @@ public abstract class ServerGamePacketListenerImplMixin {
         long remaining = RespawnDelay.remainingMillis(player);
         if (remaining > 0) {
             RespawnControl.LOGGER.debug("Blocked early respawn of {} ({} ms left)", player.getGameProfile().getName(), remaining);
+            ModNetwork.sendRespawnDelay(player, remaining);
             ci.cancel();
         }
     }

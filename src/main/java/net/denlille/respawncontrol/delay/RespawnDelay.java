@@ -39,7 +39,16 @@ public final class RespawnDelay {
     public static long remainingMillis(ServerPlayer player) {
         CompoundTag data = PlayerData.peek(player);
         if (!data.contains(END_KEY)) return 0L;
-        return Math.max(0L, data.getLong(END_KEY) - System.currentTimeMillis());
+        long remaining = Math.max(0L, data.getLong(END_KEY) - System.currentTimeMillis());
+        return Math.min(remaining, Math.round(ModConfig.getMaxDelaySeconds() * 1000.0));
+    }
+
+    public static void clear(ServerPlayer player) {
+        CompoundTag data = PlayerData.peek(player);
+        if (!data.contains(END_KEY) && !data.contains(AUTO_RESPAWN_KEY)) return;
+        data.remove(END_KEY);
+        data.remove(AUTO_RESPAWN_KEY);
+        ModNetwork.sendRespawnDelay(player, 0L);
     }
 
     public static boolean isWaitingForAutoRespawn(ServerPlayer player) {

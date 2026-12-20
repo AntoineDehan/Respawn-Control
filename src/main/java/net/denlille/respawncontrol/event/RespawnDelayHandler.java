@@ -11,6 +11,8 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.util.List;
+
 @Mod.EventBusSubscriber(modid = RespawnControl.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RespawnDelayHandler {
 
@@ -28,18 +30,19 @@ public final class RespawnDelayHandler {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        if (!(event.player instanceof ServerPlayer player)) return;
-        if (player.isAlive() || !RespawnDelay.isWaitingForAutoRespawn(player)) return;
-        if (RespawnDelay.remainingMillis(player) > 0) return;
 
-        RespawnDelay.clearAutoRespawn(player);
-        player.server.execute(() -> {
-            if (player.connection.player == player && !player.isAlive()) {
-                player.connection.handleClientCommand(
-                        new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
-            }
-        });
+        List<ServerPlayer> players = List.copyOf(event.getServer().getPlayerList().getPlayers());
+        for (ServerPlayer player : players) {
+            if (player.isAlive() || player.hasDisconnected()) continue;
+            if (!RespawnDelay.isWaitingForAutoRespawn(player)) continue;
+            if (RespawnDelay.remainingMillis(player) > 0) continue;
+            if (player.connection.player != player) continue;
+
+            RespawnDelay.clearAutoRespawn(player);
+            player.connection.handleClientCommand(
+                    new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        }
     }
 }

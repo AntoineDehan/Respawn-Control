@@ -5,6 +5,7 @@ import net.denlille.respawncontrol.PlayerData;
 import net.denlille.respawncontrol.RespawnControl;
 import net.denlille.respawncontrol.attribute.DeathSnapshot;
 import net.denlille.respawncontrol.config.ModConfig;
+import net.denlille.respawncontrol.delay.RespawnDelay;
 import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -34,6 +35,7 @@ public final class RespawnStateHandler {
             applyHunger(player, snapshot);
         } else if (DeathSnapshot.has(player)) {
             DeathSnapshot.clear(player);
+            RespawnDelay.clear(player);
             RespawnControl.LOGGER.debug("{} is alive without a pending respawn (revive mod or hardcore), dropped death snapshot",
                     player.getGameProfile().getName());
         }

@@ -2,6 +2,7 @@
 package net.denlille.respawncontrol.client;
 
 import net.denlille.respawncontrol.RespawnControl;
+import net.minecraft.Util;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -15,12 +16,12 @@ public final class ClientRespawnDelay {
     private ClientRespawnDelay() {}
 
     public static void set(long remainingMillis) {
-        endMillis = remainingMillis > 0 ? System.currentTimeMillis() + remainingMillis : 0L;
+        endMillis = remainingMillis > 0 ? Util.getMillis() + remainingMillis : 0L;
     }
 
     public static long remainingMillis() {
         if (endMillis == 0L) return 0L;
-        return Math.max(0L, endMillis - System.currentTimeMillis());
+        return Math.max(0L, endMillis - Util.getMillis());
     }
 
     @SubscribeEvent

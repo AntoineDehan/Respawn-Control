@@ -2,6 +2,8 @@
 package net.denlille.respawncontrol.client;
 
 import net.denlille.respawncontrol.RespawnControl;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -29,21 +31,23 @@ public final class DeathScreenHandler {
 
     @SubscribeEvent
     public static void onInit(ScreenEvent.Init.Post event) {
-        if (!(event.getScreen() instanceof DeathScreen screen)) return;
-
-        if (trackedScreen != screen) {
-            trackedScreen = screen;
-            screenOpenedAt = System.currentTimeMillis();
-        }
-        respawnButton = null;
-        modified = false;
+        Screen screen = event.getScreen();
+        AbstractWidget button = null;
         for (GuiEventListener listener : event.getListenersList()) {
             if (listener instanceof AbstractWidget widget && isRespawnButton(widget.getMessage())) {
-                respawnButton = widget;
-                originalMessage = widget.getMessage();
+                button = widget;
                 break;
             }
         }
+        if (button == null || !isLocalPlayerDead()) return;
+
+        if (trackedScreen != screen) {
+            trackedScreen = screen;
+            screenOpenedAt = Util.getMillis();
+        }
+        respawnButton = button;
+        originalMessage = button.getMessage();
+        modified = false;
     }
 
     @SubscribeEvent
@@ -57,11 +61,18 @@ public final class DeathScreenHandler {
             modified = true;
         } else if (modified) {
             respawnButton.setMessage(originalMessage);
-            if (System.currentTimeMillis() - screenOpenedAt >= VANILLA_BUTTON_DELAY_MILLIS) {
+            boolean vanillaDelayOver = !(trackedScreen instanceof DeathScreen)
+                    || Util.getMillis() - screenOpenedAt >= VANILLA_BUTTON_DELAY_MILLIS;
+            if (vanillaDelayOver) {
                 respawnButton.active = true;
                 modified = false;
             }
         }
+    }
+
+    private static boolean isLocalPlayerDead() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft.player != null && minecraft.player.isDeadOrDying();
     }
 
     private static boolean isRespawnButton(Component message) {

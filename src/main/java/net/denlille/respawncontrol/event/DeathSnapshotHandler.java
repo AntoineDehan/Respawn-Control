@@ -34,6 +34,7 @@ public final class DeathSnapshotHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         DeathSnapshot.clear(player);
+        RespawnDelay.clear(player);
         RespawnControl.LOGGER.debug("Death of {} was cancelled by another mod, dropped death snapshot", player.getGameProfile().getName());
     }
 
