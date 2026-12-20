@@ -12,9 +12,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -25,7 +26,6 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = RespawnControl.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RespawnEffectsHandler {
 
-    private static final double SPAWN_BLOCK_RADIUS = 4.0;
     private static final long MAX_EFFECT_TICKS = 1_000_000L;
 
     private RespawnEffectsHandler() {}
@@ -51,11 +51,14 @@ public final class RespawnEffectsHandler {
     static RespawnType detectRespawnType(ServerPlayer player) {
         BlockPos respawnPos = player.getRespawnPosition();
         if (respawnPos == null) return RespawnType.NATURAL;
-        if (player.getRespawnDimension() != player.level().dimension()) return RespawnType.NATURAL;
-        if (player.position().distanceTo(Vec3.atBottomCenterOf(respawnPos)) > SPAWN_BLOCK_RADIUS) return RespawnType.NATURAL;
 
-        BlockState state = player.level().getBlockState(respawnPos);
-        if (state.is(BlockTags.BEDS)) return RespawnType.BED;
+        Level level = player.level();
+        if (player.getRespawnDimension() != level.dimension() || !level.isLoaded(respawnPos)) return RespawnType.DEFAULT;
+
+        BlockState state = level.getBlockState(respawnPos);
+        if (state.is(BlockTags.BEDS) || state.getBlock() instanceof BedBlock || state.isBed(level, respawnPos, player)) {
+            return RespawnType.BED;
+        }
         if (state.getBlock() instanceof RespawnAnchorBlock) return RespawnType.ANCHOR;
         return RespawnType.DEFAULT;
     }
@@ -65,6 +68,11 @@ public final class RespawnEffectsHandler {
 
         MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(spec.id());
         if (effect == null) return;
+
+        if (effect.isInstantenous()) {
+            effect.applyInstantenousEffect(null, null, player, spec.amplifier(), 1.0);
+            return;
+        }
 
         long duration = Math.min(Math.round(spec.durationTicks() * multiplier), MAX_EFFECT_TICKS);
         if (duration <= 0) return;

@@ -41,6 +41,7 @@ public final class DeathSnapshotHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         DeathSnapshot.copy(event.getOriginal(), player);
+        if (player.getServer() != null && player.getServer().isHardcore()) return;
         PlayerData.markPendingRespawn(player);
         RespawnControl.LOGGER.debug("Restored death snapshot for {}: {}", player.getGameProfile().getName(), DeathSnapshot.get(player));
     }

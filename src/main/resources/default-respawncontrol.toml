@@ -5,6 +5,7 @@
 # Each value below is a base value. It is multiplied by the matching player
 # attribute (1.0 by default, e.g. respawncontrol:respawn_time), then capped.
 # Attributes are read when the player dies, so gear lost on death still counts.
+# In hardcore, nothing is applied on respawn (the player becomes a spectator).
 
 [delay]
 # Delay before the player can respawn, in seconds. 0 = vanilla.
@@ -35,6 +36,8 @@ extra_bosses = []
 
 [health]
 # Percentage of max health on respawn. 100 = vanilla.
+# Computed on the tick after respawn, on the real max health: gear and respawn
+# effects such as Health Boost included.
 # Allowed range: 1.0 - 100.0
 respawn_health_percent = 100.0
 
@@ -72,12 +75,14 @@ apply_with_keep_inventory = false
 # Same entry format as Fall Control's fall_tiers effects.
 # Profiles: default, bed, anchor, natural.
 #   default - always, unless a more specific profile defines its own list
+#             (also /spawnpoint and respawn blocks added by other mods)
 #   bed     - respawn in a bed
 #   anchor  - respawn on a respawn anchor
 #   natural - respawn at world spawn (including obstructed bed or empty anchor)
 # A profile that is present replaces default, it does not add to it.
 # duration_ticks is multiplied by the respawncontrol:respawn_effect_duration attribute.
 # duration_ticks: 1 - 1000000 (also the cap after the attribute). Amplifier: 0 - 127. Chance: 0 - 100 (percent).
+# Instant effects (instant_health, instant_damage...) apply once, whatever the duration.
 #
 # No effects by default (vanilla). Uncomment the examples below to try them.
 

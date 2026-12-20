@@ -255,16 +255,22 @@ public final class ModConfig {
             return null;
         }
 
-        Number rawDuration = readField(rawEffect, "duration_ticks", Number.class, where + ".duration_ticks");
-        int duration = rawDuration != null ? (int) Math.min(1_000_000L, Math.max(1L, rawDuration.longValue())) : 100;
-
-        Number rawAmplifier = readField(rawEffect, "amplifier", Number.class, where + ".amplifier");
-        int amplifier = rawAmplifier != null ? Math.min(127, Math.max(0, rawAmplifier.intValue())) : 0;
-
-        Number rawChance = readField(rawEffect, "chance", Number.class, where + ".chance");
-        int chance = rawChance != null ? Math.min(100, Math.max(0, rawChance.intValue())) : 100;
+        int duration = readEffectInt(rawEffect, "duration_ticks", where, 1, 1_000_000, 100);
+        int amplifier = readEffectInt(rawEffect, "amplifier", where, 0, 127, 0);
+        int chance = readEffectInt(rawEffect, "chance", where, 0, 100, 100);
 
         return new EffectSpec(id, duration, amplifier, chance);
+    }
+
+    private static int readEffectInt(Config rawEffect, String key, String where, int min, int max, int fallback) {
+        Number raw = readField(rawEffect, key, Number.class, where + "." + key);
+        if (raw == null) return fallback;
+        double value = raw.doubleValue();
+        if (Double.isNaN(value)) {
+            RespawnControl.LOGGER.warn("Config: {}.{} is not a number, using {}", where, key, fallback);
+            return fallback;
+        }
+        return (int) Math.round(clamp(value, min, max, where + "." + key));
     }
 
     private static Config section(Config file, String name) {

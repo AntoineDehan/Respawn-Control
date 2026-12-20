@@ -34,7 +34,7 @@ public final class RespawnStateHandler {
             applyHunger(player, snapshot);
         } else if (DeathSnapshot.has(player)) {
             DeathSnapshot.clear(player);
-            RespawnControl.LOGGER.debug("{} is alive again without respawning (revive mod), dropped death snapshot",
+            RespawnControl.LOGGER.debug("{} is alive without a pending respawn (revive mod or hardcore), dropped death snapshot",
                     player.getGameProfile().getName());
         }
     }
