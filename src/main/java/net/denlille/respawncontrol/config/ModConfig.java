@@ -22,6 +22,7 @@ public final class ModConfig {
 
     private static final String CONFIG_FILENAME = "respawncontrol.toml";
     private static final String DEFAULT_RESOURCE = "/default-respawncontrol.toml";
+    private static final Set<String> EFFECT_KEYS = Set.of("id", "duration_ticks", "amplifier", "chance");
 
     private static double respawnDelaySeconds;
     private static double minDelaySeconds;
@@ -200,6 +201,10 @@ public final class ModConfig {
             if (!profiles.contains(type.key())) continue;
 
             List<?> rawEffects = readField(profiles, type.key(), List.class, "respawn_effects." + type.key());
+            if (rawEffects == null) {
+                RespawnControl.LOGGER.warn("Config: respawn_effects.{} is not a list, ignoring it", type.key());
+                continue;
+            }
             List<EffectSpec> effects = parseEffects(type.key(), rawEffects);
             respawnEffects.put(type, List.copyOf(effects));
             RespawnControl.LOGGER.info("Config: loaded respawn effect profile '{}' with {} effects", type.key(), effects.size());
@@ -234,6 +239,11 @@ public final class ModConfig {
 
     private static EffectSpec parseSingleEffect(String profile, Config rawEffect) {
         String where = "respawn_effects." + profile;
+        for (Config.Entry entry : rawEffect.entrySet()) {
+            if (!EFFECT_KEYS.contains(entry.getKey())) {
+                RespawnControl.LOGGER.warn("Config: {} effect has unknown key '{}', ignoring it", where, entry.getKey());
+            }
+        }
         String rawId = readField(rawEffect, "id", String.class, where + ".id");
         if (rawId == null) {
             RespawnControl.LOGGER.warn("Config: {} effect missing id, skipping", where);
@@ -249,7 +259,7 @@ public final class ModConfig {
         int duration = rawDuration != null ? Math.max(1, rawDuration.intValue()) : 100;
 
         Number rawAmplifier = readField(rawEffect, "amplifier", Number.class, where + ".amplifier");
-        int amplifier = rawAmplifier != null ? Math.min(255, Math.max(0, rawAmplifier.intValue())) : 0;
+        int amplifier = rawAmplifier != null ? Math.min(127, Math.max(0, rawAmplifier.intValue())) : 0;
 
         Number rawChance = readField(rawEffect, "chance", Number.class, where + ".chance");
         int chance = rawChance != null ? Math.min(100, Math.max(0, rawChance.intValue())) : 100;

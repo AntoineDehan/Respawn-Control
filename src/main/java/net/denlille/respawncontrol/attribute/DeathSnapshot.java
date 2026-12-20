@@ -1,7 +1,7 @@
 // This file was made with Claude Code
 package net.denlille.respawncontrol.attribute;
 
-import net.denlille.respawncontrol.RespawnControl;
+import net.denlille.respawncontrol.PlayerData;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -23,7 +23,6 @@ public record DeathSnapshot(
             ModAttributes.DEFAULT, ModAttributes.DEFAULT, ModAttributes.DEFAULT, ModAttributes.DEFAULT,
             ModAttributes.DEFAULT, ModAttributes.DEFAULT, ModAttributes.DEFAULT);
 
-    private static final String ROOT_KEY = RespawnControl.MODID;
     private static final String SNAPSHOT_KEY = "death_snapshot";
 
     public static DeathSnapshot capture(Player player) {
@@ -44,11 +43,15 @@ public record DeathSnapshot(
     }
 
     public void store(Player player) {
-        root(player).put(SNAPSHOT_KEY, save());
+        PlayerData.get(player).put(SNAPSHOT_KEY, save());
+    }
+
+    public static boolean has(Player player) {
+        return PlayerData.peek(player).contains(SNAPSHOT_KEY, Tag.TAG_COMPOUND);
     }
 
     public static DeathSnapshot get(Player player) {
-        CompoundTag root = player.getPersistentData().getCompound(ROOT_KEY);
+        CompoundTag root = PlayerData.peek(player);
         if (!root.contains(SNAPSHOT_KEY, Tag.TAG_COMPOUND)) {
             return NEUTRAL;
         }
@@ -56,18 +59,14 @@ public record DeathSnapshot(
     }
 
     public static void copy(Player from, Player to) {
-        CompoundTag fromRoot = from.getPersistentData().getCompound(ROOT_KEY);
+        CompoundTag fromRoot = PlayerData.peek(from);
         if (fromRoot.contains(SNAPSHOT_KEY, Tag.TAG_COMPOUND)) {
-            root(to).put(SNAPSHOT_KEY, fromRoot.getCompound(SNAPSHOT_KEY).copy());
+            PlayerData.get(to).put(SNAPSHOT_KEY, fromRoot.getCompound(SNAPSHOT_KEY).copy());
         }
     }
 
-    private static CompoundTag root(Player player) {
-        CompoundTag data = player.getPersistentData();
-        if (!data.contains(ROOT_KEY, Tag.TAG_COMPOUND)) {
-            data.put(ROOT_KEY, new CompoundTag());
-        }
-        return data.getCompound(ROOT_KEY);
+    public static void clear(Player player) {
+        PlayerData.peek(player).remove(SNAPSHOT_KEY);
     }
 
     private CompoundTag save() {

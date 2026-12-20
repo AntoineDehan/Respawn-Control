@@ -24,6 +24,15 @@ public final class DeathSnapshotHandler {
         RespawnControl.LOGGER.debug("Captured death snapshot for {}: {}", player.getGameProfile().getName(), snapshot);
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void onDeathCancelled(LivingDeathEvent event) {
+        if (!event.isCanceled()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        DeathSnapshot.clear(player);
+        RespawnControl.LOGGER.debug("Death of {} was cancelled by another mod, dropped death snapshot", player.getGameProfile().getName());
+    }
+
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (!event.isWasDeath()) return;

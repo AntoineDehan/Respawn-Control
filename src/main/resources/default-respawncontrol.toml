@@ -72,11 +72,16 @@ apply_with_keep_inventory = false
 #   anchor  - respawn on a respawn anchor
 #   natural - respawn at world spawn (including obstructed bed or empty anchor)
 # A profile that is present replaces default, it does not add to it.
-# Use "bed = []" under [respawn_effects] to give bed respawns no effects at all.
 # duration_ticks is multiplied by the respawncontrol:respawn_effect_duration attribute.
+# Amplifier range: 0 - 127. Chance: 0 - 100 (percent).
 #
 # No effects by default (vanilla). Uncomment the examples below to try them.
-#
+
+[respawn_effects]
+# Keep this line here, above every [[respawn_effects.xxx]] entry.
+# Uncomment it to give bed respawns no effects at all, even if default has some:
+# bed = []
+
 # [[respawn_effects.default]]
 # id = "minecraft:weakness"
 # duration_ticks = 600
