@@ -4,6 +4,7 @@ package net.denlille.respawncontrol.event;
 import net.denlille.respawncontrol.PlayerData;
 import net.denlille.respawncontrol.RespawnControl;
 import net.denlille.respawncontrol.attribute.DeathSnapshot;
+import net.denlille.respawncontrol.delay.BossFightDetector;
 import net.denlille.respawncontrol.delay.RespawnDelay;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -24,7 +25,7 @@ public final class DeathSnapshotHandler {
         DeathSnapshot snapshot = DeathSnapshot.capture(player);
         snapshot.store(player);
         ExperienceHandler.resetDeathXpState(player);
-        RespawnDelay.start(player, snapshot);
+        RespawnDelay.start(player, snapshot, BossFightDetector.isBossFight(player, event.getSource()));
         RespawnControl.LOGGER.debug("Captured death snapshot for {}: {}", player.getGameProfile().getName(), snapshot);
     }
 

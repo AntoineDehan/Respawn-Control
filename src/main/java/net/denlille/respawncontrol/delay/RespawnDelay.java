@@ -18,8 +18,8 @@ public final class RespawnDelay {
 
     private RespawnDelay() {}
 
-    public static void start(ServerPlayer player, DeathSnapshot snapshot) {
-        long delayMillis = computeDelayMillis(player, snapshot);
+    public static void start(ServerPlayer player, DeathSnapshot snapshot, boolean bossFight) {
+        long delayMillis = computeDelayMillis(player, snapshot, bossFight);
         CompoundTag data = PlayerData.get(player);
         if (delayMillis > 0) {
             data.putLong(END_KEY, System.currentTimeMillis() + delayMillis);
@@ -33,7 +33,7 @@ public final class RespawnDelay {
             data.remove(AUTO_RESPAWN_KEY);
         }
         ModNetwork.sendRespawnDelay(player, delayMillis);
-        RespawnControl.LOGGER.debug("Respawn delay for {}: {} ms", player.getGameProfile().getName(), delayMillis);
+        RespawnControl.LOGGER.debug("Respawn delay for {}: {} ms (boss fight: {})", player.getGameProfile().getName(), delayMillis, bossFight);
     }
 
     public static long remainingMillis(ServerPlayer player) {
@@ -59,11 +59,12 @@ public final class RespawnDelay {
         PlayerData.peek(player).remove(AUTO_RESPAWN_KEY);
     }
 
-    private static long computeDelayMillis(ServerPlayer player, DeathSnapshot snapshot) {
+    private static long computeDelayMillis(ServerPlayer player, DeathSnapshot snapshot, boolean bossFight) {
         if (player.getServer() != null && player.getServer().isHardcore()) return 0L;
         if (isImmediateRespawn(player) && !ModConfig.isApplyWithImmediateRespawn()) return 0L;
 
         double seconds = ModConfig.getRespawnDelaySeconds() * snapshot.respawnTime();
+        if (bossFight) seconds += ModConfig.getBossFightDelaySeconds() * snapshot.bossRespawnTime();
         seconds = Mth.clamp(seconds, ModConfig.getMinDelaySeconds(), ModConfig.getMaxDelaySeconds());
         return Math.round(seconds * 1000.0);
     }

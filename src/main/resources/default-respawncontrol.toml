@@ -22,15 +22,21 @@ apply_with_immediate_respawn = false
 
 [delay.boss_fight]
 # Adds an extra delay when the player dies near a living boss.
+# A boss counts if it is alive within radius_blocks in the same dimension,
+# or if it killed the player (wherever it is).
 enabled = false
 
 # Added to the normal delay, multiplied by the respawncontrol:boss_respawn_time attribute.
+# The floor and ceiling above apply to the total delay.
+# Allowed range: 0.0 - 3600.0
 boss_fight_delay_seconds = 30.0
 
-# Search radius around the dead player, in blocks.
+# Search radius around the dead player, in blocks. 0 = only the killer counts.
+# Allowed range: 0.0 - 512.0
 radius_blocks = 48.0
 
-# Modded bosses missing from the forge:bosses tag (entity ids).
+# Bosses are entities in the forge:bosses tag (Wither, Ender Dragon) plus this list.
+# A boss bar alone is not enough: add modded bosses missing from the tag here.
 # Example: ["somemod:giant_golem"]
 extra_bosses = []
 
