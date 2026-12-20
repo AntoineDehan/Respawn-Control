@@ -23,7 +23,8 @@ apply_with_immediate_respawn = false
 [delay.boss_fight]
 # Adds an extra delay when the player dies near a living boss.
 # A boss counts if it is alive within radius_blocks in the same dimension,
-# or if it killed the player (wherever it is).
+# or if it killed the player or hurt them in the last 5 seconds (wherever it is),
+# e.g. a player knocked into the void by the Ender Dragon.
 enabled = false
 
 # Added to the normal delay, multiplied by the respawncontrol:boss_respawn_time attribute.
@@ -31,7 +32,8 @@ enabled = false
 # Allowed range: 0.0 - 3600.0
 boss_fight_delay_seconds = 30.0
 
-# Search radius around the dead player, in blocks. 0 = only the killer counts.
+# Search radius around the dead player, in blocks (3D distance from the feet).
+# 0 = only the killer counts.
 # Allowed range: 0.0 - 512.0
 radius_blocks = 48.0
 

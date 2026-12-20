@@ -23,6 +23,9 @@ public final class BossFightDetector {
         if (!ModConfig.isBossFightEnabled()) return false;
 
         if (source != null && (isBoss(source.getEntity()) || isBoss(source.getDirectEntity()))) return true;
+        // Indirect kills, e.g. knocked into the void by the dragon: vanilla keeps the
+        // last mob that hurt the player for 100 ticks.
+        if (isBoss(player.getLastHurtByMob())) return true;
 
         double radius = ModConfig.getBossRadiusBlocks();
         if (radius <= 0.0) return false;
