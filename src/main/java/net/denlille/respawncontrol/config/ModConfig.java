@@ -256,7 +256,7 @@ public final class ModConfig {
         }
 
         Number rawDuration = readField(rawEffect, "duration_ticks", Number.class, where + ".duration_ticks");
-        int duration = rawDuration != null ? Math.max(1, rawDuration.intValue()) : 100;
+        int duration = rawDuration != null ? (int) Math.min(1_000_000L, Math.max(1L, rawDuration.longValue())) : 100;
 
         Number rawAmplifier = readField(rawEffect, "amplifier", Number.class, where + ".amplifier");
         int amplifier = rawAmplifier != null ? Math.min(127, Math.max(0, rawAmplifier.intValue())) : 0;
