@@ -39,7 +39,9 @@ public final class DeathScreenHandler {
                 break;
             }
         }
-        if (button == null || !isLocalPlayerDead()) return;
+        // The death screen opens before the client receives the zero-health update,
+        // so it is trusted as is; other screens need the local player to be dead.
+        if (button == null || !(screen instanceof DeathScreen || isLocalPlayerDead())) return;
 
         if (trackedScreen != screen) {
             trackedScreen = screen;
