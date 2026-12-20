@@ -8,6 +8,7 @@ import net.minecraft.world.entity.player.Player;
 public final class PlayerData {
 
     private static final String ROOT_KEY = RespawnControl.MODID;
+    private static final String PENDING_RESPAWN_KEY = "pending_respawn";
 
     private PlayerData() {}
 
@@ -21,5 +22,17 @@ public final class PlayerData {
 
     public static CompoundTag peek(Player player) {
         return player.getPersistentData().getCompound(ROOT_KEY);
+    }
+
+    public static void markPendingRespawn(Player player) {
+        get(player).putBoolean(PENDING_RESPAWN_KEY, true);
+    }
+
+    public static boolean isPendingRespawn(Player player) {
+        return peek(player).getBoolean(PENDING_RESPAWN_KEY);
+    }
+
+    public static void clearPendingRespawn(Player player) {
+        peek(player).remove(PENDING_RESPAWN_KEY);
     }
 }

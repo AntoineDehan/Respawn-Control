@@ -1,6 +1,7 @@
 // This file was made with Claude Code
 package net.denlille.respawncontrol.event;
 
+import net.denlille.respawncontrol.PlayerData;
 import net.denlille.respawncontrol.RespawnControl;
 import net.denlille.respawncontrol.attribute.DeathSnapshot;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +22,7 @@ public final class DeathSnapshotHandler {
 
         DeathSnapshot snapshot = DeathSnapshot.capture(player);
         snapshot.store(player);
+        ExperienceHandler.resetDeathXpState(player);
         RespawnControl.LOGGER.debug("Captured death snapshot for {}: {}", player.getGameProfile().getName(), snapshot);
     }
 
@@ -39,6 +41,7 @@ public final class DeathSnapshotHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         DeathSnapshot.copy(event.getOriginal(), player);
+        PlayerData.markPendingRespawn(player);
         RespawnControl.LOGGER.debug("Restored death snapshot for {}: {}", player.getGameProfile().getName(), DeathSnapshot.get(player));
     }
 }

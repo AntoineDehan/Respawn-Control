@@ -5,35 +5,20 @@ import net.denlille.respawncontrol.PlayerData;
 import net.denlille.respawncontrol.RespawnControl;
 import net.denlille.respawncontrol.attribute.DeathSnapshot;
 import net.denlille.respawncontrol.config.ModConfig;
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.food.FoodData;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = RespawnControl.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class RespawnStateHandler {
 
-    private static final String INVULNERABLE_TICKS_KEY = "invulnerable_ticks";
-    private static final double MAX_INVULNERABILITY_SECONDS = 300.0;
     private static final int MAX_FOOD = 20;
 
     private RespawnStateHandler() {}
-
-    @SubscribeEvent
-    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
-        if (event.isEndConquered()) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-
-        DeathSnapshot snapshot = DeathSnapshot.get(player);
-        double seconds = Math.min(ModConfig.getInvulnerabilitySeconds() * snapshot.respawnInvulnerability(), MAX_INVULNERABILITY_SECONDS);
-        setInvulnerableTicks(player, (int) Math.round(seconds * 20.0));
-    }
 
     @SubscribeEvent
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -41,32 +26,16 @@ public final class RespawnStateHandler {
         if (!(event.player instanceof ServerPlayer player)) return;
         if (!player.isAlive()) return;
 
-        if (DeathSnapshot.has(player)) {
+        if (PlayerData.isPendingRespawn(player)) {
             DeathSnapshot snapshot = DeathSnapshot.get(player);
+            PlayerData.clearPendingRespawn(player);
             DeathSnapshot.clear(player);
             applyHealth(player, snapshot);
             applyHunger(player, snapshot);
-        }
-
-        int ticks = getInvulnerableTicks(player);
-        if (ticks > 0) {
-            setInvulnerableTicks(player, ticks - 1);
-        }
-    }
-
-    @SubscribeEvent
-    public static void onLivingAttack(LivingAttackEvent event) {
-        if (ModConfig.isBreakOnAttack()
-                && event.getSource().getEntity() instanceof ServerPlayer attacker
-                && attacker != event.getEntity()
-                && getInvulnerableTicks(attacker) > 0) {
-            setInvulnerableTicks(attacker, 0);
-        }
-
-        if (event.getEntity() instanceof ServerPlayer target
-                && getInvulnerableTicks(target) > 0
-                && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            event.setCanceled(true);
+        } else if (DeathSnapshot.has(player)) {
+            DeathSnapshot.clear(player);
+            RespawnControl.LOGGER.debug("{} is alive again without respawning (revive mod), dropped death snapshot",
+                    player.getGameProfile().getName());
         }
     }
 
@@ -90,18 +59,6 @@ public final class RespawnStateHandler {
         FoodData foodData = player.getFoodData();
         foodData.setFoodLevel(food);
         foodData.setSaturation(saturation);
-    }
-
-    private static int getInvulnerableTicks(ServerPlayer player) {
-        return PlayerData.peek(player).getInt(INVULNERABLE_TICKS_KEY);
-    }
-
-    private static void setInvulnerableTicks(ServerPlayer player, int ticks) {
-        if (ticks > 0) {
-            PlayerData.get(player).putInt(INVULNERABLE_TICKS_KEY, ticks);
-        } else {
-            CompoundTag data = PlayerData.peek(player);
-            data.remove(INVULNERABLE_TICKS_KEY);
-        }
+        player.connection.send(new ClientboundSetHealthPacket(player.getHealth(), food, saturation));
     }
 }
