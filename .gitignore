@@ -7,3 +7,4 @@ run-data/
 *.ipr
 *.iws
 out/
+run-*.out
